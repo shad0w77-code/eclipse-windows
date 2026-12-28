@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="ecBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0E1525"/>
+      <stop offset="100%" stop-color="#070A12"/>
+    </linearGradient>
+    <linearGradient id="ecRing" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="62%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <radialGradient id="ecFlare" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="45%" stop-color="#FCD34D"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="12" y="12" width="232" height="232" rx="54" fill="url(#ecBg)" stroke="#384E76" stroke-width="4"/>
+  <circle cx="128" cy="128" r="73" fill="none" stroke="url(#ecRing)" stroke-width="20"/>
+  <circle cx="137" cy="123" r="54" fill="#080C16"/>
+  <circle cx="187" cy="76" r="24" fill="url(#ecFlare)"/>
+  <circle cx="187" cy="76" r="9" fill="#FFFBEB"/>
+</svg>
