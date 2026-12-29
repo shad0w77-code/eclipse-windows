@@ -89,6 +89,7 @@
 #include "streaming/video/pyrowave/pyrowavecalibrator.h"
 #include "backend/networkbuffers.h"
 #include "backend/eclipsenettest.h"
+#include "backend/eclipseupdater.h"
 #include "streaming/video/eclipsehud.h"
 #include "gui/sdlgamepadkeynavigation.h"
 #include "windowsvblankvirtualization.h"
@@ -1309,6 +1310,11 @@ int main(int argc, char *argv[])
                                              "EclipseNetTest",
                                              [](QQmlEngine*, QJSEngine*) -> QObject* {
                                                  return new EclipseNetTest();
+                                             });
+    qmlRegisterSingletonType<EclipseUpdater>("EclipseUpdater", 1, 0,
+                                             "EclipseUpdater",
+                                             [](QQmlEngine*, QJSEngine*) -> QObject* {
+                                                 return new EclipseUpdater();
                                              });
 
     // Create the identity manager on the main thread

@@ -181,6 +181,7 @@ SOURCES += \
     backend/nvhttp.cpp \
     backend/pyrowaveudpprobe.cpp \
     backend/eclipsenettest.cpp \
+    backend/eclipseupdater.cpp \
     backend/nvpairingmanager.cpp \
     backend/computermanager.cpp \
     backend/boxartmanager.cpp \
@@ -275,6 +276,7 @@ HEADERS += \
     backend/launchwarning.h \
     backend/pyrowaveudpprobe.h \
     backend/eclipsenettest.h \
+    backend/eclipseupdater.h \
     backend/nvpairingmanager.h \
     backend/computermanager.h \
     backend/boxartmanager.h \

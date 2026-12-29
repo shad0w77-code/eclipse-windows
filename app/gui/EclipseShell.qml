@@ -10,6 +10,7 @@ import StreamingPreferences 1.0
 import SystemProperties 1.0
 import SdlGamepadKeyNavigation 1.0
 import EclipseNetTest 1.0
+import EclipseUpdater 1.0
 
 Item {
     id: root
@@ -89,6 +90,7 @@ Item {
         appModelHidden.modelReset.connect(updateAppCounts)
 
         refreshPcSummary()
+        updateStartupTimer.start()
         if (StreamingPreferences.connectionWarnings === undefined) {
             // noop
         }
@@ -365,7 +367,7 @@ Item {
                     border.width: 1
                     implicitWidth: tagLbl.implicitWidth + 16
                     implicitHeight: 22
-                    Text { id: tagLbl; anchors.centerIn: parent; text: "Windows · Portátil v1.0"; color: colCyanText; font.pixelSize: 10; font.bold: true }
+                    Text { id: tagLbl; anchors.centerIn: parent; text: "Windows · Portátil v1.1"; color: colCyanText; font.pixelSize: 10; font.bold: true }
                 }
 
                 Item { Layout.fillWidth: true }
@@ -542,6 +544,65 @@ Item {
                                     text: EclipseNetTest.helperMissing ? "Sem helper" : "Solaris"
                                     color: EclipseNetTest.helperMissing ? colAmberText : colGreen
                                     font.pixelSize: 10; font.bold: true
+                                }
+                            }
+                            Rectangle { Layout.fillWidth: true; height: 1; color: "#2694A3B8" }
+                            Rectangle {
+                                Layout.fillWidth: true
+                                implicitHeight: 28
+                                radius: 7
+                                color: updMa.containsMouse ? "#2622D3EE" : "#14FFFFFF"
+                                border.color: EclipseUpdater.updateAvailable ? colAmber : "#3094A3B8"
+                                border.width: 1
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: EclipseUpdater.checking ? "Verificando..."
+                                          : EclipseUpdater.updateAvailable ? ("Atualizar → v" + EclipseUpdater.latestVersion)
+                                          : ("Atualizações (v" + EclipseUpdater.currentVersion + ")")
+                                    color: EclipseUpdater.updateAvailable ? colAmberText : colCyanText
+                                    font.pixelSize: 10
+                                    font.bold: true
+                                }
+                                MouseArea {
+                                    id: updMa
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        if (EclipseUpdater.updateAvailable && !EclipseUpdater.checking) {
+                                            EclipseUpdater.dialogOpen = true
+                                        } else {
+                                            EclipseUpdater.checkForUpdates(true)
+                                        }
+                                    }
+                                }
+                            }
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 6
+                                Rectangle {
+                                    width: 14; height: 14; radius: 4
+                                    color: EclipseUpdater.autoCheckEnabled ? "#3322D3EE" : "#14FFFFFF"
+                                    border.color: EclipseUpdater.autoCheckEnabled ? colCyan : colDim
+                                    border.width: 1
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: EclipseUpdater.autoCheckEnabled ? "✓" : ""
+                                        color: colCyanText; font.pixelSize: 10; font.bold: true
+                                    }
+                                    MouseArea {
+                                        anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                                        onClicked: EclipseUpdater.autoCheckEnabled = !EclipseUpdater.autoCheckEnabled
+                                    }
+                                }
+                                Text {
+                                    text: "Verificar ao abrir"
+                                    color: colDim; font.pixelSize: 10
+                                    Layout.fillWidth: true
+                                    MouseArea {
+                                        anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                                        onClicked: EclipseUpdater.autoCheckEnabled = !EclipseUpdater.autoCheckEnabled
+                                    }
                                 }
                             }
                         }
@@ -1469,6 +1530,27 @@ Item {
         }
     }
 
+    Timer {
+        id: updateStartupTimer
+        interval: 1600
+        repeat: false
+        onTriggered: {
+            if (EclipseUpdater.autoCheckEnabled) {
+                EclipseUpdater.checkForUpdates(false)
+            }
+        }
+    }
+
+    Connections {
+        target: EclipseUpdater
+        function onChanged() {
+            if (EclipseUpdater.statusNotice !== "") {
+                shellNotice.show(EclipseUpdater.statusNotice, EclipseUpdater.statusIsError)
+                EclipseUpdater.clearNotice()
+            }
+        }
+    }
+
     // Pairing Modal Overlay
     Rectangle {
         visible: root.pairingOpen
@@ -1492,6 +1574,133 @@ Item {
                     implicitWidth: 110; implicitHeight: 28
                     Text { anchors.centerIn: parent; text: "Fechar"; color: colWhite; font.pixelSize: 11; font.bold: true }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.pairingOpen = false }
+                }
+            }
+        }
+    }
+
+    // GitHub Auto-Update Modal Overlay
+    Rectangle {
+        visible: EclipseUpdater.dialogOpen
+        anchors.fill: parent
+        color: "#AA000000"
+        z: 35
+        MouseArea { anchors.fill: parent }
+        Rectangle {
+            anchors.centerIn: parent
+            width: Math.min(root.width - 80, 520)
+            implicitHeight: updCol.implicitHeight + 36
+            radius: 16
+            color: "#F20E1626"
+            border.color: colCyan
+            border.width: 2
+
+            ColumnLayout {
+                id: updCol
+                anchors.fill: parent
+                anchors.margins: 18
+                spacing: 10
+
+                Text {
+                    text: "NOVA ATUALIZAÇÃO"
+                    color: colCyanText
+                    font.pixelSize: 11
+                    font.bold: true
+                    font.letterSpacing: 1
+                }
+                Text {
+                    text: EclipseUpdater.releaseTitle
+                    color: colWhite
+                    font.pixelSize: 18
+                    font.bold: true
+                    wrapMode: Text.WordWrap
+                    Layout.fillWidth: true
+                }
+                Text {
+                    text: "v" + EclipseUpdater.currentVersion + "  →  v" + EclipseUpdater.latestVersion
+                          + (EclipseUpdater.assetSizeMb !== "" ? ("  ·  " + EclipseUpdater.assetSizeMb) : "")
+                          + "  ·  Windows x64"
+                    color: colMuted
+                    font.pixelSize: 12
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 160
+                    radius: 10
+                    color: "#080D18"
+                    border.color: "#334155"
+                    border.width: 1
+                    ScrollView {
+                        anchors.fill: parent
+                        anchors.margins: 10
+                        clip: true
+                        TextArea {
+                            readOnly: true
+                            wrapMode: TextEdit.WordWrap
+                            background: null
+                            color: "#CBD5E1"
+                            font.pixelSize: 12
+                            text: EclipseUpdater.releaseNotes !== "" ? EclipseUpdater.releaseNotes : "Nova versão disponível no GitHub."
+                        }
+                    }
+                }
+
+                ColumnLayout {
+                    visible: EclipseUpdater.downloading || EclipseUpdater.downloadStatus !== ""
+                    Layout.fillWidth: true
+                    spacing: 6
+                    Text {
+                        text: EclipseUpdater.downloadStatus
+                        color: colCyanText
+                        font.pixelSize: 11
+                        Layout.fillWidth: true
+                    }
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 8
+                        radius: 4
+                        color: "#1B2A44"
+                        Rectangle {
+                            width: parent.width * (EclipseUpdater.downloadProgress / 100.0)
+                            height: parent.height
+                            radius: 4
+                            color: colCyan
+                        }
+                    }
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Item { Layout.fillWidth: true }
+
+                    Rectangle {
+                        visible: !EclipseUpdater.downloading
+                        radius: 8; color: "#14FFFFFF"; border.color: "#3394A3B8"; border.width: 1
+                        implicitWidth: ignTxt.implicitWidth + 24; implicitHeight: 32
+                        Text { id: ignTxt; anchors.centerIn: parent; text: "Ignorar"; color: colMuted; font.pixelSize: 12; font.bold: true }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: EclipseUpdater.ignoreCurrentUpdate() }
+                    }
+                    Rectangle {
+                        radius: 8; color: "#14FFFFFF"; border.color: "#3394A3B8"; border.width: 1
+                        implicitWidth: latTxt.implicitWidth + 24; implicitHeight: 32
+                        Text { id: latTxt; anchors.centerIn: parent; text: EclipseUpdater.downloading ? "Cancelar" : "Agora não"; color: colWhite; font.pixelSize: 12; font.bold: true }
+                        MouseArea {
+                            anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (EclipseUpdater.downloading) EclipseUpdater.cancelDownload()
+                                else EclipseUpdater.dialogOpen = false
+                            }
+                        }
+                    }
+                    Rectangle {
+                        visible: !EclipseUpdater.downloading
+                        radius: 8; color: colCyan; border.color: colCyan; border.width: 1
+                        implicitWidth: goTxt.implicitWidth + 26; implicitHeight: 32
+                        Text { id: goTxt; anchors.centerIn: parent; text: "Baixar e atualizar"; color: "#070A12"; font.pixelSize: 12; font.bold: true }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: EclipseUpdater.startDownloadAndApply() }
+                    }
                 }
             }
         }
